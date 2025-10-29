@@ -1,0 +1,29 @@
+{{- range $dashboardDir, $config := .Values.dashboards }}
+{{- if $config.enabled }}
+{{- $files := $.Files.Glob (printf "dashboards/%s/*.json" $dashboardDir) }}
+{{- range $path, $_ := $files }}
+{{- $fileName := base $path }}
+{{- $dashboardName := $fileName | trimSuffix ".json" }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $dashboardName }}
+  namespace: {{ $.Values.namespace }}
+  labels:
+    {{- range $key, $value := $.Values.commonLabels }}
+    {{ $key }}: {{ $value | quote }}
+    {{- end }}
+    {{- include "acm-grafana-dashboards.labels" $ | nindent 4 }}
+  annotations:
+    observability.open-cluster-management.io/dashboard-folder: {{ $config.dashboard_name | quote }}
+    {{- with $.Values.additionalAnnotations }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+data:
+  {{ $fileName }}: |-
+{{ $.Files.Get $path | indent 4 }}
+{{- end }}
+{{- end }}
+{{- end }}
+

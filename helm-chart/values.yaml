@@ -1,0 +1,24 @@
+# Default values for acm-grafana-dashboards
+# This file contains the configuration for dashboard deployments
+
+# Target namespace for dashboard ConfigMaps
+namespace: open-cluster-management-observability
+
+# Dashboard configurations
+# Each entry is a directory name from the dashboards/ folder
+# The directory name will be used as the dashboard folder name in Grafana
+dashboards:
+  apps:
+    enabled: true
+    dashboard_name: "App Dashboards"
+  performance:
+    enabled: true
+    dashboard_name: "Performance Dashboards"
+
+# Common labels applied to all ConfigMaps
+commonLabels:
+  grafana-custom-dashboard: "true"
+
+# Additional annotations to add to ConfigMaps (optional)
+additionalAnnotations: {}
+
